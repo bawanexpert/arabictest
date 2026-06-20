@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ئامادەکاری فایناڵی عەرەبی - ئاستی ٣</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #0d9488;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --success: #16a34a;
+            --easy: #22c55e;
+            --medium: #eab308;
+            --hard: #ef4444;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            background-color: #e2e8f0;
+            color: var(--text);
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        .panel {
+            display: none;
+        }
+        .panel.active {
+            display: block;
+        }
+        /* Flashcard Styles */
+        .flashcards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .flashcard {
+            height: 200px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 12px;
+        }
+        .flashcard.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            border-radius: 12px;
+        }
+        .card-front {
+            background-color: var(--card-bg);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        .card-back {
+            background-color: var(--secondary);
+            color: white;
+            transform: rotateY(180deg);
+        }
+        .badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            color: white;
+            font-weight: bold;
+        }
+        /* Quiz Styles */
+        .quiz-card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-right: 5px solid #cbd5e1;
+            position: relative;
+        }
+        .quiz-card.easy { border-right-color: var(--easy); }
+        .quiz-card.medium { border-right-color: var(--medium); }
+        .quiz-card.hard { border-right-color: var(--hard); }
+        
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+        .option-item {
+            padding: 12px 15px;
+            background-color: #f1f5f9;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            direction: ltr;
+            text-align: right;
+            justify-content: flex-end;
+        }
+        .option-item:hover {
+            background-color: #e2e8f0;
+        }
+        .option-item.selected {
+            background-color: #cbd5e1;
+            font-weight: bold;
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--success);
+            color: white;
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .explanation {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            border-radius: 5px;
+            display: none;
+            font-size: 14px;
+        }
+        .score-box {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>📖 نمرەی تەواو لە فایناڵی عەرەبیدا مسۆگەر بکە</h1>
+        <p>تاقیکردنەوەی گشتگیر (٥٠ پرسیار) + فلاشکاردی پێداچوونەوە (١٠ دانە)</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('flashcards')">🃏 فلاشکاردەکان (١٠ دانە)</button>
+        <button class="tab-btn" onclick="switchTab('quiz')">📝 تاقیکردنەوەی MCQ (٥٠ پرسیار)</button>
+    </div>
+
+    <div id="flashcards" class="panel active">
+        <div class="flashcards-grid" id="flashcardContainer"></div>
+    </div>
+
+    <div id="quiz" class="panel">
+        <div id="quizContainer"></div>
+        <button class="btn-submit" onclick="calculateScore()">کۆتایی هێنان و نیشاندانی ئەنجامەکان</button>
+        
+        <div class="score-box" id="scoreBox">
+            <h2>ئەنجامی تاقیکردنەوەکەت 🎉</h2>
+            <p id="scoreText" style="font-size: 24px; font-weight: bold; color: var(--primary);"></p>
+            <p>سەیری خوارەوە بکە بۆ بینینی وەڵامە ڕاستەکان و ڕوونکردنەوەی هەر پرسیارێک.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DATA SOURCE FROM ALL SLIDES
+    const flashcardsData = [
+        { q: "الدكتور هسه موجود (بالعامية)", a: "الطبيب متواجد الآن (بالفصحى) - بەشێوەی فەرمی", level: "Easy" },
+        { q: "سويت تحليل دم (بالعامية)", a: "أجريتُ تحليل دم (بالفصحى) - پشکنینی خوێنم کرد", level: "Easy" },
+        { q: "أريد أحجز موعد (بالعامية)", a: "أريد أن أحجز موعداً (بالفصحى) - دەمەوێت ژوانێک دابنێم", level: "Easy" },
+        { q: "شائع (سوشيال ميديا)", a: "منتشر بكثرة / تريند (Trend)", level: "Medium" },
+        { q: "أدور على (بالعامية)", a: "أبحث عن (بالفصحى) - بەدوای شتێکدا دەگەڕێم", level: "Medium" },
+        { q: "ماكو خصم؟ (بالعامية)", a: "هل يوجد تخفيض؟ (بالفصحى) - داشکاندن نییە؟", level: "Medium" },
+        { q: "سعر الصرف (الصيرفة)", a: "Exchange Rate - نرخی گۆڕینەوەی دراو", level: "Medium" },
+        { q: "بطاقة الصعود إلى الطائرة", a: "Boarding Pass - بلیتی سەرکەوتن بۆ فڕۆکە", level: "Hard" },
+        { q: "التحويل مع (دا) العلاقية للمستقبل", a: "تستخدم في العامية مثل: (دا أدرس) تعني أنا أدرس الآن (مضارع مستمر)", level: "Hard" },
+        { q: "جمع تكسير (فندق / فروع)", a: "فندق -> فنادق ، فرع -> فروع (ڕێزمانی کۆی تێکشکاو)", level: "Hard" }
+    ];
+
+    const quizData = [
+        // EASY QUESTIONS
+        { q: "١. ما معنى 'أريد أحجز موعد' باللغة الفصحى؟", o: ["أريد أن ألغي الموعد", "أريد أن أؤجل الموعد", "أريد أن أحجز موعداً", "أريد طبيباً جديداً"], a: 2, diff: "easy", exp: "أحجز موعد بالعامية تعني أريد أن أحجز موعداً بالفصحى." },
+        { q: "٢. أين يعمل اختصاصي التحاليل الطبية عادة؟", o: ["في قسم البصريات", "في المختبر", "في الاستقبال", "في الصيدلية"], a: 1, diff: "easy", exp: "اختصاصي التحاليل يعمل في المختبر (Lab)." },
+        { q: "٣. ما معنى كلمة 'مريض' باللغة الإنجليزية في السلايدات؟", o: ["Doctor", "Nurse", "Patient", "Clinic"], a: 2, diff: "easy", exp: "المريض يعني Patient." },
+        { q: "٤. في السوشيال ميديا، ماذا تعني كلمة 'تعليقات'؟", o: ["Likes", "Shares", "Comments", "Posts"], a: 2, diff: "easy", exp: "التعليقات هي الكومنتات (Comments)." },
+        { q: "٥. ما مقابل كلمة 'أبحث عن' في اللهجة العامية العراقية؟", o: ["أريد", "أدور على", "سويت", "ماكو"], a: 1, diff: "easy", exp: "'أدور على قميص' تعني أبحث عن." },
+        { q: "٦. كلمة 'رخيص' تعني بالإنجليزية:", o: ["Expensive", "Suitable", "Cheap", "Second hand"], a: 2, diff: "easy", exp: "رخيص تعني Cheap وضدها غالي (Expensive)." },
+        { q: "٧. ما معنى 'مصرف' في السلايدات المالية؟", o: ["Account", "Bank", "Balance", "Employee"], a: 1, diff: "easy", exp: "المصرف هو البنك (Bank)." },
+        { q: "٨. ما معنى كلمة 'سفر' باللغة الإنجليزية؟", o: ["Shopping", "Travel", "Hospital", "Job"], a: 1, diff: "easy", exp: "سفر تعني Travel." },
+        { q: "٩. ما معنى 'فندق'؟", o: ["Hospital", "Hotel", "Restaurant", "Airport"], a: 1, diff: "easy", exp: "فندق تعني Hotel." },
+        { q: "١٠. عندما تقول 'أكو خصم؟' بالعامية، بالفصحى تعني:", o: ["هل يوجد تخفيض؟", "كم السعر؟", "أين الدفع؟", "هذا غالي"], a: 0, diff: "easy", exp: "أكو تعني يوجد، وخصم تعني تخفيض." },
+        { q: "١١. كلمة 'طبيب' بالعامية العراقية يُقال لها غالباً:", o: ["ممرض", "مضمد", "دكتور", "صراف"], a: 2, diff: "easy", exp: "الدكتور هسه موجود تعني الطبيب." },
+        { q: "١٢. ما معنى 'عينة دم'؟", o: ["Blood sample", "Blood pressure", "Heart rate", "Clinic"], a: 0, diff: "easy", exp: "عينة دم تعني Blood sample." },
+        { q: "١٣. اسم الإشارة المستخدم للمذكر القريب في الفصحى هو:", o: ["هذه", "هذا", "هذان", "هؤلاء"], a: 1, diff: "easy", exp: "هذا للمذكر القريب (هذا الطبيب)." },
+        { q: "١٤. في العامية العراقية، كلمة 'هاي' تستخدم لـ:", o: ["المذكر القريب", "المؤنث القريب", "الجمع", "المستقبل"], a: 1, diff: "easy", exp: "هاي البنت أو هاي الساعة (المؤنث القريب)." },
+        { q: "١٥. ما معنى كلمة 'بوست' في السلايدات؟", o: ["فيديو", "رابط", "منشور", "إشعار"], a: 2, diff: "easy", exp: "بوست يعني منشور على منصات التواصل." },
+        { q: "١٦. كلمة 'توصيل' في التسوق تعني بالإنجليزية:", o: ["Discount", "Warranty", "Delivery", "Price"], a: 2, diff: "easy", exp: "التوصيل يعني Delivery." },
+        { q: "١٧. ما هو 'الرصيد' (Balance) في الحساب البنكي؟", o: ["اسم الموظف", "المبلغ الموجود في الحساب", "رقم الفرع", "نوع العملة"], a: 1, diff: "easy", exp: "الرصيد هو المبلغ المتوفر بحسابك." },
+
+        // MEDIUM QUESTIONS
+        { q: "١٨. حوّل الجملة التالية للفصحى: 'الدكتور هسه موجود بالعيادة'.", o: ["الطبيب كان غائباً", "الطبيب متواجد الآن في العيادة", "سأذهب إلى العيادة غداً", "حجزت موعداً عند الطبيب"], a: 1, diff: "medium", exp: "هسه تعني الآن، وموجود تعني متواجد." },
+        { q: "١٩. اختر الجملة الصحيحة لقسم العيون والنظر:", o: ["ذهبت لإجراء تحليل دم", "فحص النظر ضروري غداً", "المريضة في غرفة العمليات", "أريد تبديل العملة"], a: 1, diff: "medium", exp: "قسم البصريات (Optometry) يتعلق بفحص النظر." },
+        { q: "٢٠. ما معنى كلمة 'إشاعة' في درس الاتصالات؟", o: ["خبر مؤكد ورسمي", "كلام غير صحيح ينتشر بين الناس", "فيديو تعليمي", "حساب موثق"], a: 1, diff: "medium", exp: "الإشاعة هي (حجي مو صحيح ينتشر)." },
+        { q: "٢١. إذا كان سعر القميص ٣٥ ألف دينار وعليه خصم ١٠٪، كم يكون السعر بعد الخصم؟", o: ["٣٠ ألف", "٣١,٥٠٠ دينار", "٣٣,٥٠٠ دينار", "٢٥ ألف"], a: 1, diff: "medium", exp: "١٠٪ من ٣٥ ألف هي ٣٥٠٠ دينار. ٣٥٠٠٠ - ٣٥٠٠ = ٣١٥٠٠ دينار." },
+        { q: "٢٢. ما هو اللنك (Link) بالفصحى؟", o: ["تحميل", "منشور", "رابط", "إشعار"], a: 2, diff: "medium", exp: "اللنك يعني الرابط الإلكتروني." },
+        { q: "٢٣. 'جهاز مستعمل' بالعامية يُسمى أيضاً:", o: ["جديد", "زين", "سكن هاند", "مناسب"], a: 2, diff: "medium", exp: "سكن هاند (Second hand) يعني مستعمل." },
+        { q: "٢٤. ما هو 'العميل' (Customer) في البنك؟", o: ["العامل في البنك", "الشخص الذي يتعامل مع البنك ويملك حساباً", "مدير البنك", "آلة الـ ATM"], a: 1, diff: "medium", exp: "العميل هو الزبون أو الشخص المستفيد من الخدمات." },
+        { q: "٢٥. إذا أردت دفع قسط الدراسة بالدينار وكان المبلغ ٥٠٠ دولار، وسعر الصرف ١٥٠٠، كم تدفع بالدينار؟", o: ["٥٠٠,٠٠٠ دينار", "٧٥٠,٠٠٠ دينار", "٦٠٠,٠٠٠ دينار", "١,٥٠٠,٠٠٠ دينار"], a: 1, diff: "medium", exp: "٥٠٠ × ١٥٠٠ = ٧٥٠,٠٠٠ دينار عراقي." },
+        { q: "٢٦. كلمة 'برنامج الرحلة' تعني:", o: ["نوع الأكل بالفندق", "خطة توضح أماكن وأنشطة الرحلة", "بطاقة الصعود للطائرة", "قائمة المسافرين"], a: 1, diff: "medium", exp: "برنامج السفر هو الخطة المتبعة للأنشطة والأماكن." },
+        { q: "٢٧. ما مرادف كلمة 'نؤكد' في جملة 'نؤكد موعد الرحلة'؟", o: ["نلغي", "نثبت", "نغير", "نكتب"], a: 1, diff: "medium", exp: "نؤكد الموعد تعني نثبته (Confirm)." },
+        { q: "٢٨. الجملة الاسمية هي التي تبدأ بـ:", o: ["فعل", "حرف جر", "اسم", "أداة استفهام"], a: 2, diff: "medium", exp: "الجملة الاسمية تبدأ باسم مثل: (المريضُ متعافٍ)." },
+        { q: "٢٩. اختر الجملة الفعلية الصحيحة مما يلي:", o: ["المستشفى كبيرٌ", "سافر الطلابُ إلى أربيل", "هذا طبيبٌ ماهر", "الحساب الجاري نشط"], a: 1, diff: "medium", exp: "تبدأ بفعل (سافرَ)." },
+        { q: "٣٠. ما جمع كلمة 'فندق'؟", o: ["فندقات", "فنادق", "أفادق", "فندقون"], a: 1, diff: "medium", exp: "جمع فندق هو فنادق (جمع تكسير)." },
+        { q: "٣١. ما جمع كلمة 'طبيب'؟", o: ["طبيبون", "طبيبات", "أطباء", "أطباوين"], a: 2, diff: "medium", exp: "جمع طبيب هو أطباء." },
+        { q: "٣٢. 'حضر الطبيب إلى العيادة صباحاً مبكراً'. نوع الجملة:", o: ["اسمية", "فعلية", "شبه جملة", "تعجبية"], a: 1, diff: "medium", exp: "بدأت بالفعل (حضرَ)." },
+        { q: "٣٣. في جملة 'التحاليل داخل غرفة معقمة'، كلمة 'داخل غرفة' تعتبر:", o: ["جملة فعلية", "شبه جملة ظرفية", "مبتدأ", "فاعل"], a: 1, diff: "medium", exp: "الظرف والجار والمجرور يسميان شبه جملة." },
+        { q: "٣٤. ما معنى 'ترند' (Trend) بالعامية والفصحى؟", o: ["شيء قديم جداً", "شيء انتشر هواي ومشهور حالياً", "حساب وهمي", "رابط معطل"], a: 1, diff: "medium", exp: "التريند هو الشيء الشائع والمنتشر بكثرة." },
+
+        // HARD QUESTIONS
+        { q: "٣٥. أي من الجمل التالية تحتوي على خطأ في استخدام أسماء الإشارة؟", o: ["هذان الطبيبان يعملان هنا", "هذه الفنادق تقدم خدمات ممتازة", "هذا المستشفيات معقمة", "هؤلاء الطلاب سافروا"], a: 2, diff: "hard", exp: "الخطأ هو 'هذا المستشفيات'؛ لأن المستشفيات جمع غير عاقل ويجب استخدام 'هذه'." },
+        { q: "٣٦. اختر الترتيب الصحيح للجملة التالية: (المختبر - العينات - استلم - اليوم - جميع)", o: ["جميع العينات استلم اليوم المختبر", "استلم المختبر اليوم جميع العينات", "اليوم جميع العينات استلم المختبر", "المختبر العينات جميع استلم اليوم"], a: 1, diff: "hard", exp: "الترتيب الصحيح كجملة فعلية: فعل (استلم) + فاعل (المختبر) + ظرف (اليوم) + مفعول به (جميع العينات)." },
+        { q: "٣٧. في اللهجة العراقية، عند إضافة حرف (دا) للفعل مثل 'دا أكتب'، هذا يدل على:", o: ["الماضي البعيد", "المضارع المستمر (الحدث يحدث الآن)", "المستقبل البعيد", "الأمر والطلب"], a: 1, diff: "hard", exp: "(دا) تدل على الاستمرارية الحالية للفعل بالعامية." },
+        { q: "٣٨. ما الصيغة الصحيحة لكتابة العدد: 'سافرت مع (3) أصدقاء'؟", o: ["ثلاث", "ثلاثة", "ثلاثون", "ثلاثمائة"], a: 1, diff: "hard", exp: "الأعداد من ٣-١٠ تخالف المعدود. أصدقاء مفردها صديق (مذكر)، إذن نختار المؤنث (ثلاثة)." },
+        { q: "٣٩. ما الصيغة الصحيحة: 'في الرحلة زرتُ (7) مدن'؟", o: ["سبعة", "سبع", "سبعون", "سابعة"], a: 1, diff: "hard", exp: "مدن مفردها مدينة (مؤنث)، العدد يجب أن يكون مذكراً (سبع)." },
+        { q: "٤٠. اختر التعبئة الصحيحة للفراغ: 'عندي حقيبتان ___'.", o: ["إثنان", "إثنين", "إثنتان", "إثنتين"], a: 2, diff: "hard", exp: "حقيبتان مثنى مؤنث مرفوع، والعدد يطابق فيكون (إثنتان)." },
+        { q: "٤١. 'تم شحن ٥٢١ منتج خلال يومين'. كيف يُقرأ الرقم ٥٢١ باللغة العربية؟", o: ["خمسة وعشرون ومائة", "خمسمائة وواحد وعشرون", "خمسة آلاف وواحد وعشرون", "مائتان وخمسة وعشرون"], a: 1, diff: "hard", exp: "يقرأ: خمسمائة وواحد وعشرون." },
+        { q: "٤٢. ما هو الفرق الجوهري بين 'الحساب الجاري' و'حساب التوفير' حسب سياق الصيرفة؟", o: ["لا فرق بينهما", "الحساب الجاري للمعاملات اليومية وحساب التوفير لادخار الأموال", "حساب التوفير لا يمكن سحب المال منه أبداً", "الحساب الجاري خاص بالطلاب فقط"], a: 1, diff: "hard", exp: "الحساب الجاري (Current Account) لليومي، والتوفير (Saving) للادخار." },
+        { q: "٤٣. في حوار السفر، الموظف يقول: 'الرحلة تطلع يوم الاثنين وتستمر أربعة أيام'. كلمة 'تطلع' بالعامية تعني بالفصحى:", o: ["تعود", "تغادر / تنطلق", "تحجز", "تصل"], a: 1, diff: "hard", exp: "تطلع الرحلة أي تغادر أو تنطلق." },
+        { q: "٤٤. ما معنى عبارة 'البطاقة المصرفية' بالإنجليزية؟", o: ["Cash payment", "Bank Account", "Banking Card / Debit Card", "Receipt"], a: 2, diff: "hard", exp: "البطاقة المصرفية هي كارت البنك للتعامل الإلكتروني." },
+        { q: "٤٥. حوّل الفعل إلى الماضي في الجملة التالية: 'يسافرُ الطبيبُ إلى المؤتمر'.", o: ["سوف يسافر الطبيب", "سافرَ الطبيبُ إلى المؤتمر", "دا يسافر الطبيب", "يسافرون الأطباء"], a: 1, diff: "hard", exp: "الماضي من (يسافرُ) هو (سافرَ)." },
+        { q: "٤٦. ما مرادف كلمة 'نستفيد' في جملة 'نستفيد من المؤتمر الطبي'؟", o: ["نخسر", "نحقق فائدة ونكسب معرفة", "نلغي", "نحضر"], a: 1, diff: "hard", exp: "نستفيد تعني نحقق الفائدة." },
+        { q: "٤٧. 'الضمان' للمنتجات الكهربائية في السلايدات يعني:", o: ["السعر الغالي", "الـ Warranty (الكفالة لسنة مثلاً)", "التوصيل السريع", "اللون المميز"], a: 1, diff: "hard", exp: "الضمان هو الكفالة والـ Warranty للمنتج." },
+        { q: "٤٨. أي الكلمات التالية هي 'جمع تكسير'؟", o: ["ممرضون", "طبيبات", "فروع", "متابعون"], a: 2, diff: "hard", exp: "فروع (مفردها فرع) هي جمع تكسير، بينما ممرضون ومتابعون جمع مذكر سالم وطبيبات جمع مؤنث سالم." },
+        { q: "٤٩. 'رحت للمختبر وسويت تحليل دم'. الأفعال (رحت، سويت) في أي زمن؟", o: ["المضارع المستمر", "المستقبل", "الماضي", "الأمر"], a: 2, diff: "hard", exp: "رحت وسويت تدل على أشياء حدثت وانتهت في الماضي بالعامية." },
+        { q: "٥٠. ما هو 'الوصل' (Receipt) في التعاملات المالية بالجامعة؟", o: ["کارت البنك", "ورقة إثبات الدفع واستلام المبلغ", "طلب التسجيل", "الهوية الجامعية"], a: 1, diff: "hard", exp: "الوصل مالتك يعني الإيصال أو ورقة إثبات الدفع." }
+    ];
+
+    // RENDER FLASHCARDS
+    const fcContainer = document.getElementById('flashcardContainer');
+    flashcardsData.forEach(card => {
+        const div = document.createElement('div');
+        div.className = 'flashcard';
+        div.onclick = () => div.classList.toggle('flipped');
+        
+        let color = 'var(--easy)';
+        if(card.level === 'Medium') color = 'var(--medium)';
+        if(card.level === 'Hard') color = 'var(--hard)';
+
+        div.innerHTML = `
+            <div class="card-inner">
+                <div class="card-front">
+                    <span class="badge" style="background-color:${color}">${card.level}</span>
+                    <h3>${card.q}</h3>
+                    <p style="color:#64748b; font-size:12px;">👉 کلیک بکە بۆ بینینی وەڵام</p>
+                </div>
+                <div class="card-back">
+                    <h3>${card.a}</h3>
+                </div>
+            </div>
+        `;
+        fcContainer.appendChild(div);
+    });
+
+    // RENDER QUIZ
+    const quizContainer = document.getElementById('quizContainer');
+    quizData.forEach((q, qIdx) => {
+        const div = document.createElement('div');
+        div.className = `quiz-card ${q.diff}`;
+        
+        let optionsHtml = '';
+        q.o.forEach((opt, oIdx) => {
+            optionsHtml += `
+                <li class="option-item" onclick="selectOption(${qIdx}, ${oIdx}, this)">
+                    ${opt}
+                </li>
+            `;
+        });
+
+        div.innerHTML = `
+            <h3>${q.q}</h3>
+            <ul class="options-list">${optionsHtml}</ul>
+            <div class="explanation" id="exp-${qIdx}">
+                <strong>💡 ڕوونکردنەوە:</strong> ${q.exp}
+            </div>
+        `;
+        quizContainer.appendChild(div);
+    });
+
+    // USER ANSWERS ARRAY
+    let userAnswers = new Array(quizData.length).fill(null);
+
+    function selectOption(qIdx, oIdx, element) {
+        // Clear previous selection in the same card
+        const siblings = element.parentNode.querySelectorAll('.option-item');
+        siblings.forEach(el => el.classList.remove('selected'));
+        
+        // Select current
+        element.classList.add('selected');
+        userAnswers[qIdx] = oIdx;
+    }
+
+    function calculateScore() {
+        let score = 0;
+        quizData.forEach((q, idx) => {
+            const expDiv = document.getElementById(`exp-${idx}`);
+            expDiv.style.display = 'block'; // Show explanation
+            
+            const card = expDiv.parentNode;
+            const options = card.querySelectorAll('.option-item');
+            
+            // Highlight correct and incorrect
+            options.forEach((opt, oIdx) => {
+                if(oIdx === q.a) {
+                    opt.style.backgroundColor = '#bbf7d0'; // Light green for correct
+                    opt.style.color = '#16a34a';
+                    opt.style.fontWeight = 'bold';
+                }
+                if(userAnswers[idx] === oIdx && oIdx !== q.a) {
+                    opt.style.backgroundColor = '#fecaca'; // Light red for wrong user choice
+                    opt.style.color = '#dc2626';
+                }
+            });
+
+            if(userAnswers[idx] === q.a) {
+                score++;
+            }
+        });
+
+        // Display Score Box
+        const scoreBox = document.getElementById('scoreBox');
+        const scoreText = document.getElementById('scoreText');
+        scoreBox.style.display = 'block';
+        scoreText.innerText = `نمرەکەت: ${score} لە ناو ٥٠ پرسیار (${Math.round((score/50)*100)}%)`;
+        
+        // Scroll to score
+        scoreBox.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // TAB SWITCHER
+    function switchTab(tabId) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+</script>
+
+</body>
+</html>
